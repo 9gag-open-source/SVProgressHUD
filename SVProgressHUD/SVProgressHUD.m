@@ -370,6 +370,18 @@ static const CGFloat SVProgressHUDLabelSpacing = 8.0f;
 }
 
 
++ (NSBundle *)imageBundle {
+#if defined(SWIFTPM_MODULE_BUNDLE)
+    NSBundle *bundle = SWIFTPM_MODULE_BUNDLE;
+#else
+    NSBundle *bundle = [NSBundle bundleForClass:[SVProgressHUD class]];
+#endif
+    NSURL *url = [bundle URLForResource:@"SVProgressHUD" withExtension:@"bundle"];
+    NSAssert(url != nil, @"SVProgressHUD.bundle missing from %@ (SPM resource copy / CocoaPods bundle)", bundle.bundlePath);
+    return [NSBundle bundleWithURL:url];
+}
+
+
 #pragma mark - Instance Methods
 
 - (instancetype)initWithFrame:(CGRect)frame {
@@ -400,9 +412,9 @@ static const CGFloat SVProgressHUDLabelSpacing = 8.0f;
         _imageViewSize = CGSizeMake(28.0f, 28.0f);
         _shouldTintImages = YES;
         
-        NSBundle *bundle = [NSBundle bundleForClass:[SVProgressHUD class]];
-        NSURL *url = [bundle URLForResource:@"SVProgressHUD" withExtension:@"bundle"];
-        NSBundle *imageBundle = [NSBundle bundleWithURL:url];
+        // SPM-aware bundle lookup (upstream master). CocoaPods used bundleForClass only,
+        // which returns a nil URL for SVProgressHUD.bundle under SwiftPM resources.
+        NSBundle *imageBundle = [SVProgressHUD imageBundle];
         
         _infoImage = [UIImage imageWithContentsOfFile:[imageBundle pathForResource:@"info" ofType:@"png"]];
         _successImage = [UIImage imageWithContentsOfFile:[imageBundle pathForResource:@"success" ofType:@"png"]];
